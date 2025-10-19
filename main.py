@@ -62,14 +62,12 @@ class WeatherApp:
         self.root = ctk.CTk()
         self.root.title(f"Weather for {location}")
         self.width = 400
-        self.height = 500
-        self.root.geometry(f"{self.width}x{self.height}")
         self.root.resizable(False, False)
         self.create_widgets()
 
     def create_widgets(self):
         main_frame = ctk.CTkFrame(self.root)
-        main_frame.pack(padx=20, pady=20, fill="both", expand=True)
+        main_frame.pack(padx=15, pady=15, fill="x")
 
         title_label = ctk.CTkLabel(
             main_frame,
@@ -77,7 +75,7 @@ class WeatherApp:
             font=ctk.CTkFont(family=self.font_path, size=24, weight="bold"),
             wraplength=self.width - 40
         )
-        title_label.pack(pady=(10, 5))
+        title_label.pack(pady=(8, 3))
 
         date_label = ctk.CTkLabel(
             main_frame,
@@ -85,10 +83,10 @@ class WeatherApp:
             font=ctk.CTkFont(family=self.font_path, size=14),
             text_color="gray"
         )
-        date_label.pack(pady=(0, 15))
+        date_label.pack(pady=(0, 8))
 
         details_frame = ctk.CTkFrame(main_frame)
-        details_frame.pack(padx=10, pady=10, fill="both", expand=True)
+        details_frame.pack(padx=8, pady=5, fill="x")
 
         if weather_string:
             weather_label = ctk.CTkLabel(
@@ -96,7 +94,10 @@ class WeatherApp:
                 text=f"{weather_string}",
                 font=ctk.CTkFont(family=self.font_path, size=20, weight="bold")
             )
-            weather_label.pack(pady=(15, 10))
+            weather_label.pack(pady=(10, 6))
+            first_detail_pady = 1
+        else:
+            first_detail_pady = (10, 1)
 
         details = [
             f"Temperature: {temperature.f}°F",
@@ -107,13 +108,20 @@ class WeatherApp:
             f"Barometric Pressure: {barometric_pressure.inhg} inHg"
         ]
 
-        for detail in details:
+        for i, detail in enumerate(details):
             detail_label = ctk.CTkLabel(
                 details_frame,
                 text=detail,
                 font=ctk.CTkFont(size=14)
             )
-            detail_label.pack(pady=2)
+            # First item gets special padding, last item gets bottom padding, others get minimal padding
+            if i == 0:
+                pady = first_detail_pady
+            elif i == len(details) - 1:
+                pady = (1, 8)  # Bottom padding for last item
+            else:
+                pady = 1
+            detail_label.pack(pady=pady)
 
     def run(self):
         self.root.mainloop()
