@@ -38,17 +38,17 @@ date = (
 
 weather_string: str | None = data["weather"]
 
-dewpoint = Temperature(c=float(data["dewpoint_c"]), f=float(data["dewpoint_f"]))
-temperature = Temperature(c=float(data["temp_c"]), f=float(data["temp_f"]))
-barometric_pressure = Pressure(mb=float(data["pressure_mb"]), inhg=float(data["pressure_in"]))
-humidity = Humidity(relative=float(data["relative_humidity"]))
+dewpoint = Temperature(c=float(data["dewpoint_c"]), f=float(data["dewpoint_f"])) if data.get("dewpoint_c") and data.get("dewpoint_f") else None
+temperature = Temperature(c=float(data["temp_c"]), f=float(data["temp_f"])) if data.get("temp_c") and data.get("temp_f") else None
+barometric_pressure = Pressure(mb=float(data["pressure_mb"]), inhg=float(data["pressure_in"])) if data.get("pressure_mb") and data.get("pressure_in") else None
+humidity = Humidity(relative=float(data["relative_humidity"])) if data.get("relative_humidity") else None
 wind = Wind(
     direction_cardinal=data["wind_dir"],
     direction_degrees=float(data["wind_degrees"]),
     speed_mph=float(data["wind_mph"]),
     speed_kt=float(data["wind_kt"])
-)
-visibility = Visibility(miles=float(data["visibility_mi"]))
+) if data.get("wind_dir") and data.get("wind_degrees") and data.get("wind_mph") and data.get("wind_kt") else None
+visibility = Visibility(miles=float(data["visibility_mi"])) if data.get("visibility_mi") else None
 
 
 class WeatherApp:
@@ -100,12 +100,12 @@ class WeatherApp:
             first_detail_pady = (10, 1)
 
         details = [
-            f"Temperature: {temperature.f}°F",
-            f"Dew Point: {dewpoint.f}°F",
-            f"Humidity: {humidity.relative}%",
-            f"Wind: {wind.speed_mph} mph ({wind.direction_cardinal})",
-            f"Visibility: {visibility.miles} miles",
-            f"Barometric Pressure: {barometric_pressure.inhg} inHg"
+            f"Temperature: {temperature.f}°F" if temperature else "Temperature: Unknown",
+            f"Dew Point: {dewpoint.f}°F" if dewpoint else "Dew Point: Unknown",
+            f"Humidity: {humidity.relative}%" if humidity else "Humidity: Unknown",
+            f"Wind: {wind.speed_mph} mph ({wind.direction_cardinal})" if wind else "Wind: Unknown",
+            f"Visibility: {visibility.miles} miles" if visibility else "Visibility: Unknown",
+            f"Barometric Pressure: {barometric_pressure.inhg} inHg" if barometric_pressure else "Barometric Pressure: Unknown"
         ]
 
         for i, detail in enumerate(details):
